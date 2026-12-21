@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native app for **Android only**: it turns a phone with a SIM card into the SMS gateway of the Moj SMS server.
 
 ## Expo has changed — do not trust your training data
 
@@ -10,32 +10,30 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
+npx expo install <package>  # ALWAYS use instead of npm add — resolves SDK-compatible versions
 npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and expo-doctor before declaring any task done. Kotlin is compiled only by a Gradle build: there is no local Java or Android SDK on this machine, so build in Docker (`scripts/docker-build.sh`, see README.md) after changing anything in `modules/`.
 
-## Navigation & Routing
+## Structure
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- `src/app/` — Expo Router screens: `index.tsx` (status), `pair.tsx` (QR / manual pairing), `messages.tsx` (recent messages). Non-route code is in `src/lib/` and `src/components/`.
+- `modules/sms-gateway/` — local Expo module (Kotlin). All sending happens here, in `GatewayService` (foreground service, type `specialUse`), so it keeps working with the app closed and after a reboot (`BootReceiver`). JS only pairs, starts/stops and shows state.
+  - `Store.kt` — SQLite queue keyed by (message id, attempt) and the report outbox. It implements the rules that prevent lost and duplicate SMS; keep them in line with `docs/api.md` of the server.
+  - `SmsSender.kt` — SmsManager (multipart, SIM slot → subscription), SENT/DELIVERED results.
+  - `Api.kt`, `Config.kt` (token encrypted with Android Keystore), `DeviceInfo.kt`.
+  - The module's `AndroidManifest.xml` adds permissions, the service and receivers; it is merged into the app manifest.
+- `app.json` / `app.config.js` — `SMS_ALLOW_HTTP=1` at build time allows `http://` (LAN testing); otherwise release builds accept only `https://`.
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- `android/` is generated (Continuous Native Generation) and gitignored. Never edit it by hand — configure native behavior in `app.json`, config plugins or the local module.
+- Expo Go cannot run this app (custom native code); use a development or release build.
+- No Firebase/FCM: the service polls `POST /api/device/v1/sync` every `poll_interval` seconds (default 10).
+- The app talks to the Laravel project Moj SMS (`D:\web-project\sms-gateway`, `routes/api.php`, `/api/device/v1`, protocol in `docs/api.md`). API changes belong there.
+- Code comments are Slovenian, identifiers English; the UI is Slovenian.
+- The app is meant for sideloading. Google Play allows SEND_SMS only for default SMS apps and approved exceptions.

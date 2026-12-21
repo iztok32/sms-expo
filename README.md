@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# Moj SMS – Android
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikacija spremeni Android telefon s SIM kartico v prehod za SMS strežnika
+[Moj SMS](../../web-project/sms-gateway). Telefon prevzema sporočila podjetja, jih pošilja s
+svoje SIM kartice in strežniku sporoča, ali so poslana in dostavljena.
 
-## Get started
+- Povezava s QR kodo s strani *Naprave* ali ročni vnos naslova in kode.
+- Pošiljanje teče v storitvi v ospredju (stalno obvestilo), tudi ko je aplikacija zaprta, in se po
+  ponovnem zagonu telefona samo nadaljuje.
+- Izbira SIM kartice, sporočila v več delih, potrdila o dostavi.
+- Vrsta na telefonu je trajna: sporočilo se ne izgubi in ne pošlje dvakrat, tudi če se aplikacija
+  zruši ali telefon izgubi internet (pravila so v `docs/api.md` strežnika).
 
-1. Install dependencies
+Zahteve: Android 8.0 ali novejši, SIM kartica. Telefon naj bo priključen na polnilnik in naj ima
+izklopljeno varčevanje baterije za to aplikacijo (aplikacija pokaže gumb).
 
-   ```bash
-   npm install
-   ```
+## Namestitev na telefon
 
-2. Start the app
+Aplikacija ni v trgovini Google Play (Play dovoli SEND_SMS samo privzetim aplikacijam za SMS), zato
+se namesti iz datoteke APK:
 
-   ```bash
-   npx expo start
-   ```
+1. APK prenesite na telefon in ga odprite; dovolite nameščanje iz tega vira.
+2. Odprite aplikacijo, *Skeniraj QR kodo* in skenirajte kodo s strani *Naprave → Poveži telefon*.
+3. Dovolite pošiljanje SMS, SIM kartice in obvestila. Če Android dovoljenja za SMS ne ponudi, odprite
+   *Nastavitve → Aplikacije → Moj SMS → ⋮ → Dovoli omejene nastavitve* (Android 13+ pri aplikacijah
+   zunaj trgovine) in poskusite znova.
+4. *Dovoli delovanje v ozadju*.
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Razvoj
 
 ```bash
-npm run reset-project
+npm install
+npx tsc --noEmit
+npx expo lint
+npx expo-doctor
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Expo Go aplikacije ne more zagnati (lasten Kotlin modul `modules/sms-gateway`). Z Android SDK in
+priključenim telefonom: `npx expo run:android`.
 
-### Other setup steps
+### Gradnja APK v Dockerju
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Brez lokalne Jave in Android SDK (PowerShell, v mapi projekta):
 
-## Learn more
+```powershell
+docker run --rm `
+  -v "${PWD}:/src:ro" -v "${PWD}\dist:/out" `
+  -v sms-expo-work:/work -v sms-expo-gradle:/root/.gradle `
+  -e VARIANT=release `
+  reactnativecommunity/react-native-android:latest `
+  bash /src/scripts/docker-build.sh
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+APK je v `dist/moj-sms-release.apk` (podpisan z razvojnim ključem – za lastno uporabo, ne za
+objavo). Spremenljivke:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `SMS_ALLOW_HTTP=1` – aplikacija sprejme tudi `http://`, za preizkus s strežnikom v lokalnem
+  omrežju (`php artisan serve --host=0.0.0.0 --port=8000` in `SMS_DEVICE_URL` v `.env` strežnika).
+  Za produkcijo gradite brez nje.
+- `ABI=arm64-v8a,x86_64` – arhitekture (privzeto samo `arm64-v8a`, za emulator dodajte `x86_64`).
+- `VARIANT=debug` – razvojna gradnja (potrebuje Metro: `npx expo start --dev-client`).

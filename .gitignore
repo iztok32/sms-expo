@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# APK iz scripts/docker-build.sh
+/dist
