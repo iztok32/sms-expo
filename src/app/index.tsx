@@ -53,7 +53,7 @@ export default function StatusScreen() {
   };
 
   const unpair = () =>
-    Alert.alert('Odklopim telefon?', 'Telefon ne bo več pošiljal sporočil za to podjetje. Znova ga povežete s QR kodo.', [
+    Alert.alert('Odklopim telefon?', 'Telefon ne bo več pošiljal sporočil. Znova ga povežete s QR kodo.', [
       { text: 'Ne', style: 'cancel' },
       {
         text: 'Odklopi',
@@ -78,7 +78,6 @@ export default function StatusScreen() {
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.content}>
       <Card title="Povezava">
-        <Row label="Podjetje" value={state.companyName ?? '–'} />
         <Row label="Naprava" value={state.deviceName ?? '–'} />
         <Row label="Strežnik" value={state.serverUrl?.replace(/^https?:\/\//, '') ?? '–'} />
         <Row label="Stanje" value={status.text} tone={status.tone} />

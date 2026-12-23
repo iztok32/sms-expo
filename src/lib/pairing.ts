@@ -31,9 +31,9 @@ export class PairingError extends Error {}
 
 /**
  * Zamenja enkratno kodo za žeton naprave in ga shrani v modul (šifrirano).
- * Vrne ime naprave in podjetja.
+ * Vrne ime naprave.
  */
-export async function pair({ url, code }: PairingCode): Promise<{ device: string; company: string }> {
+export async function pair({ url, code }: PairingCode): Promise<{ device: string }> {
   const server = normalizeUrl(url);
 
   if (!server.startsWith('https://') && !SmsGateway.allowsHttp) {
@@ -60,7 +60,6 @@ export async function pair({ url, code }: PairingCode): Promise<{ device: string
   const body = (await response.json().catch(() => null)) as {
     token?: string;
     device?: { name: string };
-    company?: { name: string };
     message?: string;
     errors?: Record<string, string[]>;
   } | null;
@@ -70,7 +69,7 @@ export async function pair({ url, code }: PairingCode): Promise<{ device: string
     throw new PairingError(message ?? `Povezava ni uspela (napaka ${response.status}).`);
   }
 
-  SmsGateway.configure(server, body.token, body.device?.name ?? null, body.company?.name ?? null);
+  SmsGateway.configure(server, body.token, body.device?.name ?? null);
 
-  return { device: body.device?.name ?? '', company: body.company?.name ?? '' };
+  return { device: body.device?.name ?? '' };
 }

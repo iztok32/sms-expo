@@ -1,7 +1,7 @@
 # Moj SMS – Android
 
 Aplikacija spremeni Android telefon s SIM kartico v prehod za SMS strežnika
-[Moj SMS](../../web-project/sms-gateway). Telefon prevzema sporočila podjetja, jih pošilja s
+[Moj SMS](../../web-project/sms-gateway). Telefon prevzema sporočila, ki jih strežniku oddajo aplikacije, jih pošilja s
 svoje SIM kartice in strežniku sporoča, ali so poslana in dostavljena.
 
 - Povezava s QR kodo s strani *Naprave* ali ročni vnos naslova in kode.

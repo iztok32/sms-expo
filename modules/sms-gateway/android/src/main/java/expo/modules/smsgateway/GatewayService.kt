@@ -156,7 +156,7 @@ class GatewayService : Service() {
       200 -> handleSync(response.body, reports)
       401 -> return unpaired()
       403 -> {
-        config.lastError = "Podjetje trenutno nima dostopa do pošiljanja. Poskusim znova čez minuto."
+        config.lastError = "Strežnik trenutno ne dovoli pošiljanja. Poskusim znova čez minuto."
         return 60_000
       }
       429 -> {
@@ -233,7 +233,6 @@ class GatewayService : Service() {
       config.pollInterval = settings.optInt("poll_interval", 10)
       config.sendInterval = settings.optInt("send_interval", 3)
       settings.optString("device_name").takeIf { it.isNotBlank() }?.let { config.deviceName = it }
-      settings.optString("company_name").takeIf { it.isNotBlank() }?.let { config.companyName = it }
     }
 
     val messages = body?.optJSONArray("messages") ?: return
@@ -299,7 +298,7 @@ class GatewayService : Service() {
     }
     return Notification.Builder(this, CHANNEL)
       .setSmallIcon(android.R.drawable.stat_notify_chat)
-      .setContentTitle(config.companyName?.let { "Moj SMS · $it" } ?: "Moj SMS")
+      .setContentTitle("Moj SMS")
       .setContentText(text)
       .setOngoing(true)
       .setOnlyAlertOnce(true)

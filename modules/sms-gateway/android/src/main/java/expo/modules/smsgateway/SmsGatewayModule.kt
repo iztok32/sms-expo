@@ -33,7 +33,6 @@ class SmsGatewayModule : Module() {
         "paired" to config.isPaired,
         "serverUrl" to config.serverUrl,
         "deviceName" to config.deviceName,
-        "companyName" to config.companyName,
         "wantRunning" to config.wantRunning,
         "running" to GatewayService.isRunning,
         "serverEnabled" to config.serverEnabled,
@@ -46,7 +45,7 @@ class SmsGatewayModule : Module() {
     }
 
     /** Shrani povezavo po uspešnem /pair (žeton se šifrira v Keystore). */
-    Function("configure") { serverUrl: String, token: String, deviceName: String?, companyName: String? ->
+    Function("configure") { serverUrl: String, token: String, deviceName: String? ->
       val config = Config(context)
       if (!serverUrl.startsWith("https://") && !config.allowsHttp) throw InsecureUrlException()
 
@@ -55,7 +54,6 @@ class SmsGatewayModule : Module() {
       config.serverUrl = serverUrl.trimEnd('/')
       config.token = token
       config.deviceName = deviceName
-      config.companyName = companyName
     }
 
     Function("start") {

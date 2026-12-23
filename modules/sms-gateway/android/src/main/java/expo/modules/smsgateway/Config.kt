@@ -43,10 +43,6 @@ class Config(context: Context) {
     get() = prefs.getString("device_name", null)
     set(value) = prefs.edit().putString("device_name", value).apply()
 
-  var companyName: String?
-    get() = prefs.getString("company_name", null)
-    set(value) = prefs.edit().putString("company_name", value).apply()
-
   /** Nastavitve s strežnika */
   var serverEnabled: Boolean
     get() = prefs.getBoolean("server_enabled", true)

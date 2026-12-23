@@ -5,7 +5,6 @@ export type GatewayState = {
   paired: boolean;
   serverUrl: string | null;
   deviceName: string | null;
-  companyName: string | null;
   /** Uporabnik je pošiljanje vklopil */
   wantRunning: boolean;
   /** Storitev trenutno teče */
@@ -55,7 +54,6 @@ type NativeModule = {
     serverUrl: string,
     token: string,
     deviceName: string | null,
-    companyName: string | null,
   ): void;
   start(): void;
   stop(): void;
